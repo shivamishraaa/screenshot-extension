@@ -4,6 +4,29 @@ Captures full-page screenshots by scrolling the tab, capturing each viewport wit
 `chrome.tabs.captureVisibleTab`, and stitching the slices on a canvas. Native browser
 pixels, no DOM re-rendering.
 
+## Install in Chrome
+
+This extension is not currently published in the Chrome Web Store. To install a local
+copy:
+
+1. Download the repository using **Code → Download ZIP** and extract it, or clone it
+   with Git.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the extracted/cloned folder containing
+   `manifest.json`.
+4. Pin the extension from Chrome's Extensions menu, open a page, and click the
+   extension icon to capture it.
+
+To update a Git clone, pull the latest changes and use the **Reload** button on the
+extension card. For a ZIP download, download and extract the updated repository, then
+load that folder in Chrome.
+
+The GitHub repository is currently private. Other people need to be granted repository
+access before they can download it. The project does not yet include a license for its
+own source code, so publishing the repository alone does not grant permission to reuse,
+modify, or redistribute that code. See [Third-party notices](THIRD_PARTY_NOTICES.md) for
+the bundled jsPDF license.
+
 ## Files
 - `manifest.json`: permissions `activeTab`, `scripting`, `clipboardWrite` only. No host permissions, no always-on content script.
 - `background.js`: orchestrator. Injects `content.js`, runs the capture loop, saves slices to IndexedDB, opens the result tab.
@@ -12,6 +35,12 @@ pixels, no DOM re-rendering.
 - `popup.html` / `popup.js`: starts a capture when opened, shows progress and errors.
 - `result.html` / `result.js`: stitches slices, shows the image, Copy / Download JPG / Save as PDF. JPG/PDF quality is set to 0.90; PNG clipboard copy remains lossless.
 - `libs/jspdf.umd.min.js`: jsPDF 2.5.1.
+
+## Third-party code
+
+The only bundled third-party library identified in this audit is jsPDF 2.5.1. Its
+upstream copyright and MIT license notice are preserved in the bundled file and
+documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## How it works
 1. Popup sends `START_CAPTURE` with the active tab id.
