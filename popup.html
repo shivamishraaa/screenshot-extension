@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Full Page Screenshot</title>
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --primary-dark: #00a2ad;
+            --bg: #0a0a0c;
+            --text: #e0e0e6;
+            --muted: #71717a;
+            --radius: 16px;
+            --shadow: 0 0 20px rgba(0, 242, 255, 0.15);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            width: 300px;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+            line-height: 1.5;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: #000;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        /* Phone Screen Scrolling Animation */
+        .animation-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: var(--glass);
+            border: var(--glass-border);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .device-screen {
+            width: 60px;
+            height: 100px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .page-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 300%; /* Taller than screen to allow scrolling */
+            background: linear-gradient(to bottom,
+                #222 0%, #222 10%,
+                #333 10%, #333 20%,
+                #222 20%, #222 30%,
+                #444 30%, #444 40%,
+                #222 40%, #222 50%,
+                #333 50%, #333 60%,
+                #222 60%, #222 70%,
+                #444 70%, #444 80%,
+                #222 80%, #222 100%
+            );
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .page-line {
+            height: 6px;
+            background: rgba(0, 242, 255, 0.3);
+            border-radius: 2px;
+            width: 100%;
+        }
+
+        .page-block {
+            height: 12px;
+            background: rgba(0, 242, 255, 0.1);
+            border-radius: 2px;
+            width: 70%;
+            margin-bottom: 5px;
+        }
+
+        /* The scrolling animation */
+        .scrolling {
+            animation: scrollPage 3s linear infinite;
+        }
+
+        @keyframes scrollPage {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-200px); }
+        }
+
+        .status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .troubleshoot {
+            margin-top: 20px;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: #ff4d4d;
+            background: rgba(255, 77, 77, 0.1);
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            border: 1px solid rgba(255, 77, 77, 0.2);
+        }
+
+        .troubleshoot p {
+            margin: 0 0 8px 0;
+        }
+
+        .troubleshoot button {
+            width: auto;
+            margin: 0 auto;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-icon">FS</div>
+        <h1>Full Page Screenshot</h1>
+    </header>
+    <main>
+        <div class="animation-container">
+            <div class="device-screen">
+                <div class="page-content" id="pageContent">
+                    <div class="page-line" style="width: 80%"></div>
+                    <div class="page-block"></div>
+                    <div class="page-line" style="width: 60%"></div>
+                    <div class="page-block" style="width: 90%"></div>
+                    <div class="page-line" style="width: 70%"></div>
+                    <div class="page-block"></div>
+                    <div class="page-line" style="width: 40%"></div>
+                    <div class="page-block" style="width: 80%"></div>
+                    <div class="page-line" style="width: 90%"></div>
+                    <div class="page-block"></div>
+                    <div class="page-line" style="width: 70%"></div>
+                    <div class="page-block" style="width: 60%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status" role="status">Capturing page...</div>
+
+        <div class="troubleshoot" id="troubleshoot">
+            <p></p>
+            <button id="retryBtn">Try again</button>
+        </div>
+    </main>
+    <script src="popup.js"></script>
+</body>
+</html>

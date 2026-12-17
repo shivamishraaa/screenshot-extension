@@ -1,0 +1,28 @@
+# Full Page Screenshot Extension (v1.9.5)
+
+Captures full-page screenshots by scrolling the tab, capturing each viewport with
+`chrome.tabs.captureVisibleTab`, and stitching the slices on a canvas. Native browser
+pixels, no DOM re-rendering.
+
+## Files
+- `manifest.json`: permissions `activeTab`, `scripting`, `clipboardWrite` only. No host permissions, no always-on content script.
+- `background.js`: orchestrator. Injects `content.js`, runs the capture loop, saves slices to IndexedDB, opens the result tab.
+- `content.js`: executor. Normalizes page overflow, detects document and open-shadow-root scrollers, detects repeating top headers and anchored side panels across scrolls, and restores page styles and position.
+- `store.js`: IndexedDB helper shared by the service worker and the result page.
+- `popup.html` / `popup.js`: starts a capture when opened, shows progress and errors.
+- `result.html` / `result.js`: stitches slices, shows the image, Copy / Download JPG / Save as PDF. JPG/PDF quality is set to 0.90; PNG clipboard copy remains lossless.
+- `libs/jspdf.umd.min.js`: jsPDF 2.5.1.
+
+## How it works
+1. Popup sends `START_CAPTURE` with the active tab id.
+2. Background injects `content.js` and calls `FPS_PREPARE`. The content script finds the scroller (document or a full-height inner container), hides scrollbars, disables smooth scroll and snapping.
+3. Loop: `FPS_SCROLL` (returns the actual offset), capture overlapping viewport slices, and store `{blob, offset}`. Page height is re-measured after each capture; the popup shows slice and scroll diagnostics. Stops when the actual scroll position stops advancing or after 80 slices.
+4. `FPS_RESTORE` puts back every style and the user's original scroll position.
+5. Result page draws each slice at its actual offset and crops the portion already covered by the previous slice. This prevents repeated fixed headers and blank gaps at slice boundaries. Anchored side panels are shown in the first slice and suppressed in later slices. Canvas is white-filled and scaled down only if it would exceed browser canvas limits.
+6. PDF page width equals the page width in CSS px. Very tall pages are split across several pages (jsPDF page size limit).
+
+## Known limitations
+- Fixed sidebars and independently scrolling panels can still vary by site; closed shadow roots and iframe scrollers are not accessible to the current detector.
+- Only the viewport width is captured (horizontal scrolling pages are not stitched sideways).
+- Content inside iframes does not scroll independently.
+- Browser pages (`chrome://`), the Chrome Web Store and the PDF viewer cannot be captured.
