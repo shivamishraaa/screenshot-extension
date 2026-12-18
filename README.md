@@ -1,4 +1,4 @@
-# Full Page Screenshot Extension (v1.9.5)
+# Full Page Capture Extension (v1.9.7)
 
 Captures full-page screenshots by scrolling the tab, capturing each viewport with
 `chrome.tabs.captureVisibleTab`, and stitching the slices on a canvas. Native browser
@@ -25,7 +25,7 @@ The GitHub repository is currently private. Other people need to be granted repo
 access before they can download it. The project does not yet include a license for its
 own source code, so publishing the repository alone does not grant permission to reuse,
 modify, or redistribute that code. See [Third-party notices](THIRD_PARTY_NOTICES.md) for
-the bundled jsPDF license.
+the bundled library and font licenses.
 
 ## Files
 - `manifest.json`: permissions `activeTab`, `scripting`, `clipboardWrite` only. No host permissions, no always-on content script.
@@ -33,14 +33,20 @@ the bundled jsPDF license.
 - `content.js`: executor. Normalizes page overflow, detects document and open-shadow-root scrollers, detects repeating top headers and anchored side panels across scrolls, and restores page styles and position.
 - `store.js`: IndexedDB helper shared by the service worker and the result page.
 - `popup.html` / `popup.js`: starts a capture when opened, shows progress and errors.
-- `result.html` / `result.js`: stitches slices, shows the image, Copy / Download JPG / Save as PDF. JPG/PDF quality is set to 0.90; PNG clipboard copy remains lossless.
+- `result.html` / `result.js`: stitches slices, shows a lossless PNG preview, copies PNG, downloads high-quality JPG at 0.98, and exports a lossless PNG-based PDF.
 - `libs/jspdf.umd.min.js`: jsPDF 2.5.1.
+- `assets/fonts/`: locally bundled Inter and DM Mono fonts used by the extension UI.
+- `assets/capture-logo.png`: full transparent camera-and-page logo supplied for this project.
+- `assets/icons/`: compact camera mark on a tile, used for the Chrome icon and UI.
+- `assets/capture-sprite-sheet.webp`: optimized pixel-character animation sheet supplied for this project.
 
 ## Third-party code
 
-The only bundled third-party library identified in this audit is jsPDF 2.5.1. Its
-upstream copyright and MIT license notice are preserved in the bundled file and
-documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The bundled third-party library is jsPDF 2.5.1. Its upstream copyright and MIT license
+notice are preserved in the bundled file and documented in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Inter and DM Mono font files are
+distributed under the SIL Open Font License; their license texts are included alongside
+the fonts.
 
 ## How it works
 1. Popup sends `START_CAPTURE` with the active tab id.

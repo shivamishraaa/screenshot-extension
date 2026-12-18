@@ -16,9 +16,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // jsPDF cannot create pages larger than 14400 units.
     const MAX_PDF_PAGE_PT = 14000;
 
-    // A modest quality increase sharpens UI text while keeping JPG output
-    // compressed. PNG copy remains lossless and unaffected.
-    const JPEG_QUALITY = 0.9;
+    // Keep the JPG export high quality. The preview and PDF use PNG so text
+    // and fine UI edges remain lossless.
+    const JPEG_QUALITY = 0.98;
 
 
     const imgEl = document.getElementById('screenshot-img');
@@ -187,20 +187,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         const result = await stitch(capture);
         const { canvas } = result;
 
+        const pngBlob = await toBlob(canvas, 'image/png');
         const jpegBlob = await toBlob(canvas, 'image/jpeg', JPEG_QUALITY);
 
-        if (!jpegBlob) {
+        if (!jpegBlob || !pngBlob) {
             throw new Error('Could not encode the screenshot.');
         }
 
-        const jpegUrl = URL.createObjectURL(jpegBlob);
+        const previewUrl = URL.createObjectURL(pngBlob);
 
         imgEl.onload = () => {
             loader.style.display = 'none';
             main.style.display = 'flex';
         };
 
-        imgEl.src = jpegUrl;
+        imgEl.src = previewUrl;
 
         if (result.shrink < 1) {
             toast(
@@ -228,15 +229,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             try {
 
-                // The clipboard only reliably supports PNG.
-                const png = await toBlob(canvas, 'image/png');
-
-                if (!png) {
-                    throw new Error('Could not create PNG');
-                }
-
                 await navigator.clipboard.write([
-                    new ClipboardItem({ 'image/png': png })
+                    new ClipboardItem({ 'image/png': pngBlob })
                 ]);
 
                 toast('Copied to clipboard');
@@ -286,7 +280,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         imageSource = part;
                     }
 
-                    dataUrl = imageSource.toDataURL('image/jpeg', JPEG_QUALITY);
+                    dataUrl = imageSource.toDataURL('image/png');
 
                     if (!pdf) {
                         pdf = new jsPDF({
@@ -299,7 +293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         pdf.addPage([pageWidthPt, pageHeightPt], orientation);
                     }
 
-                    pdf.addImage(dataUrl, 'JPEG', 0, 0, pageWidthPt, pageHeightPt);
+                    pdf.addImage(dataUrl, 'PNG', 0, 0, pageWidthPt, pageHeightPt);
                 }
 
                 pdf.save(fileBase(capture) + '.pdf');

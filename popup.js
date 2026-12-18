@@ -5,24 +5,26 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    const pageContent = document.getElementById('pageContent');
+    const stage = document.querySelector('.stage');
     const troubleshootDiv = document.getElementById('troubleshoot');
     const statusEl = document.getElementById('status');
+    const progressBar = document.getElementById('captureProgress');
+    const progressValue = document.getElementById('progressValue');
+    const progressTrack = document.querySelector('[role="progressbar"]');
     const retryBtn = document.getElementById('retryBtn');
 
     chrome.runtime.onMessage.addListener(request => {
         if (request.action === 'CAPTURE_PROGRESS') {
-            const scroller = request.scrollerTag === 'document'
-                ? 'document'
-                : `${request.scrollerTag} area`;
-            statusEl.textContent =
-                `Slice ${request.slice} · ${scroller} · ` +
-                `${request.offset}/${request.height}px · ${request.progress}%`;
+            statusEl.textContent = 'Capturing full page…';
+            const progress = Math.max(0, Math.min(100, Number(request.progress) || 0));
+            progressBar.style.width = `${progress}%`;
+            progressValue.textContent = `${progress}%`;
+            progressTrack.setAttribute('aria-valuenow', String(progress));
         }
     });
 
     function setScanning(on) {
-        pageContent.classList.toggle('scrolling', on);
+        stage.classList.toggle('is-scanning', on);
     }
 
     function showError(message) {
@@ -36,7 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         troubleshootDiv.style.display = 'none';
         statusEl.style.display = 'block';
-        statusEl.textContent = 'Capturing page...';
+        statusEl.textContent = 'Preparing full page capture…';
+        progressValue.textContent = '0%';
+        progressBar.style.width = '4%';
+        progressTrack.setAttribute('aria-valuenow', '0');
         setScanning(true);
 
         try {
@@ -59,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setScanning(false);
             statusEl.textContent = 'Done';
+            progressBar.style.width = '100%';
+            progressValue.textContent = '100%';
+            progressTrack.setAttribute('aria-valuenow', '100');
             window.close();
 
         } catch (err) {

@@ -30,3 +30,12 @@ jsPDF is distributed under the MIT License:
 > HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
 > CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
 > OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Inter and DM Mono fonts
+
+The extension bundles the Latin font files Inter and DM Mono in `assets/fonts/` for its
+interface. Inter is from [google/fonts](https://github.com/google/fonts/tree/main/ofl/inter)
+and DM Mono is from
+[google/fonts](https://github.com/google/fonts/tree/main/ofl/dmmono). Both are
+distributed under the SIL Open Font License, version 1.1. The complete license texts are
+included as `assets/fonts/OFL-Inter.txt` and `assets/fonts/OFL-DM-Mono.txt`.
