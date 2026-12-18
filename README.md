@@ -1,6 +1,6 @@
-# Full Page Capture Extension (v1.9.7)
+# ScrollFrame (v1.9.9)
 
-Captures full-page screenshots by scrolling the tab, capturing each viewport with
+ScrollFrame captures and crops full-page screenshots by scrolling the tab, capturing each viewport with
 `chrome.tabs.captureVisibleTab`, and stitching the slices on a canvas. Native browser
 pixels, no DOM re-rendering.
 
@@ -33,7 +33,7 @@ the bundled library and font licenses.
 - `content.js`: executor. Normalizes page overflow, detects document and open-shadow-root scrollers, detects repeating top headers and anchored side panels across scrolls, and restores page styles and position.
 - `store.js`: IndexedDB helper shared by the service worker and the result page.
 - `popup.html` / `popup.js`: starts a capture when opened, shows progress and errors.
-- `result.html` / `result.js`: stitches slices, shows a lossless PNG preview, copies PNG, downloads high-quality JPG at 0.98, and exports a lossless PNG-based PDF.
+- `result.html` / `result.js`: stitches slices, previews and crops the capture, copies PNG, downloads high-quality JPG at 0.98, and exports a lossless PNG-based PDF.
 - `libs/jspdf.umd.min.js`: jsPDF 2.5.1.
 - `assets/fonts/`: locally bundled Inter and DM Mono fonts used by the extension UI.
 - `assets/capture-logo.png`: full transparent camera-and-page logo supplied for this project.

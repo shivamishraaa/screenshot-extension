@@ -27,6 +27,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const downloadBtn = document.getElementById('downloadPngBtn');
     const copyBtn = document.getElementById('copyBtn');
     const pdfBtn = document.getElementById('pdfBtn');
+    const cropBtn = document.getElementById('cropBtn');
+    const applyCropBtn = document.getElementById('applyCropBtn');
+    const cancelCropBtn = document.getElementById('cancelCropBtn');
+    const cropLayer = document.getElementById('cropLayer');
+    const cropSelection = document.getElementById('cropSelection');
     const toastEl = document.getElementById('toast');
 
     let toastTimer = null;
@@ -187,19 +192,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const result = await stitch(capture);
         const { canvas } = result;
 
-        const pngBlob = await toBlob(canvas, 'image/png');
-        const jpegBlob = await toBlob(canvas, 'image/jpeg', JPEG_QUALITY);
+        let activeCanvas = canvas;
+        let pngBlob = await toBlob(activeCanvas, 'image/png');
+        let jpegBlob = await toBlob(activeCanvas, 'image/jpeg', JPEG_QUALITY);
 
         if (!jpegBlob || !pngBlob) {
             throw new Error('Could not encode the screenshot.');
         }
 
-        const previewUrl = URL.createObjectURL(pngBlob);
+        let previewUrl = URL.createObjectURL(pngBlob);
 
-        imgEl.onload = () => {
+        imgEl.addEventListener('load', () => {
             loader.style.display = 'none';
             main.style.display = 'flex';
-        };
+        }, { once: true });
 
         imgEl.src = previewUrl;
 
@@ -210,6 +216,155 @@ document.addEventListener('DOMContentLoaded', async () => {
                 6000
             );
         }
+
+        // ====================================================
+        // CROP
+        // ====================================================
+
+        let cropMode = false;
+        let cropApplied = false;
+        let dragStart = null;
+        let selectedRect = null;
+
+        const normalActionButtons = [copyBtn, downloadBtn, pdfBtn];
+
+        function setCropControls(active) {
+            cropMode = active;
+            cropLayer.classList.toggle('active', active);
+            cropSelection.style.display = 'none';
+            selectedRect = null;
+            dragStart = null;
+            normalActionButtons.forEach(button => {
+                button.style.display = active ? 'none' : 'inline-flex';
+            });
+            cropBtn.style.display = active ? 'none' : 'inline-flex';
+            applyCropBtn.style.display = active ? 'inline-flex' : 'none';
+            cancelCropBtn.style.display = active ? 'inline-flex' : 'none';
+            applyCropBtn.disabled = true;
+        }
+
+        function drawCropRect(x1, y1, x2, y2) {
+            const left = Math.min(x1, x2);
+            const top = Math.min(y1, y2);
+            const width = Math.abs(x2 - x1);
+            const height = Math.abs(y2 - y1);
+            cropSelection.style.left = `${left}px`;
+            cropSelection.style.top = `${top}px`;
+            cropSelection.style.width = `${width}px`;
+            cropSelection.style.height = `${height}px`;
+            cropSelection.style.display = width > 0 && height > 0 ? 'block' : 'none';
+            selectedRect = width >= 8 && height >= 8 ? { left, top, width, height } : null;
+            applyCropBtn.disabled = !selectedRect;
+        }
+
+        function pointerPosition(event) {
+            const bounds = cropLayer.getBoundingClientRect();
+            return {
+                x: Math.max(0, Math.min(bounds.width, event.clientX - bounds.left)),
+                y: Math.max(0, Math.min(bounds.height, event.clientY - bounds.top))
+            };
+        }
+
+        cropLayer.addEventListener('pointerdown', event => {
+            if (!cropMode || event.button !== 0) return;
+            event.preventDefault();
+            dragStart = pointerPosition(event);
+            drawCropRect(dragStart.x, dragStart.y, dragStart.x, dragStart.y);
+            cropLayer.setPointerCapture(event.pointerId);
+        });
+
+        cropLayer.addEventListener('pointermove', event => {
+            if (!cropMode || !dragStart) return;
+            const position = pointerPosition(event);
+            drawCropRect(dragStart.x, dragStart.y, position.x, position.y);
+        });
+
+        cropLayer.addEventListener('pointerup', event => {
+            if (!cropMode || !dragStart) return;
+            const position = pointerPosition(event);
+            drawCropRect(dragStart.x, dragStart.y, position.x, position.y);
+            dragStart = null;
+        });
+
+        cropBtn.addEventListener('click', async () => {
+            if (cropApplied) {
+                try {
+                    const originalPng = await toBlob(canvas, 'image/png');
+                    const originalJpeg = await toBlob(canvas, 'image/jpeg', JPEG_QUALITY);
+                    if (!originalPng || !originalJpeg) throw new Error('Could not restore the full screenshot.');
+                    const oldPreviewUrl = previewUrl;
+                    previewUrl = URL.createObjectURL(originalPng);
+                    imgEl.addEventListener('load', () => URL.revokeObjectURL(oldPreviewUrl), { once: true });
+                    imgEl.src = previewUrl;
+                    activeCanvas = canvas;
+                    pngBlob = originalPng;
+                    jpegBlob = originalJpeg;
+                    cropApplied = false;
+                    cropBtn.querySelector('span').textContent = 'Crop';
+                    cropBtn.setAttribute('aria-label', 'Crop screenshot');
+                    toast('Full screenshot restored');
+                } catch (error) {
+                    console.error('Reset crop failed:', error);
+                    toast('Could not restore the full screenshot.', 4000);
+                }
+                return;
+            }
+
+            setCropControls(true);
+            toast('Drag across the screenshot to choose what to keep.');
+        });
+
+        cancelCropBtn.addEventListener('click', () => setCropControls(false));
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && cropMode) setCropControls(false);
+        });
+
+        applyCropBtn.addEventListener('click', async () => {
+            if (!selectedRect) return;
+            applyCropBtn.disabled = true;
+
+            try {
+                const layerBounds = cropLayer.getBoundingClientRect();
+                const imageBounds = imgEl.getBoundingClientRect();
+                const displayOffsetX = imageBounds.left - layerBounds.left;
+                const displayOffsetY = imageBounds.top - layerBounds.top;
+                const scaleX = activeCanvas.width / imageBounds.width;
+                const scaleY = activeCanvas.height / imageBounds.height;
+                const sx = Math.max(0, Math.floor((selectedRect.left - displayOffsetX) * scaleX));
+                const sy = Math.max(0, Math.floor((selectedRect.top - displayOffsetY) * scaleY));
+                const sw = Math.min(activeCanvas.width - sx, Math.ceil(selectedRect.width * scaleX));
+                const sh = Math.min(activeCanvas.height - sy, Math.ceil(selectedRect.height * scaleY));
+
+                if (sw < 1 || sh < 1) throw new Error('Select a larger area of the screenshot.');
+
+                const croppedCanvas = document.createElement('canvas');
+                croppedCanvas.width = sw;
+                croppedCanvas.height = sh;
+                croppedCanvas.getContext('2d').drawImage(activeCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+                const croppedPng = await toBlob(croppedCanvas, 'image/png');
+                const croppedJpeg = await toBlob(croppedCanvas, 'image/jpeg', JPEG_QUALITY);
+                if (!croppedPng || !croppedJpeg) throw new Error('Could not create the cropped screenshot.');
+
+                const oldPreviewUrl = previewUrl;
+                previewUrl = URL.createObjectURL(croppedPng);
+                imgEl.addEventListener('load', () => URL.revokeObjectURL(oldPreviewUrl), { once: true });
+                imgEl.src = previewUrl;
+                activeCanvas = croppedCanvas;
+                pngBlob = croppedPng;
+                jpegBlob = croppedJpeg;
+                cropApplied = true;
+                cropBtn.querySelector('span').textContent = 'Reset crop';
+                cropBtn.setAttribute('aria-label', 'Restore full screenshot');
+                setCropControls(false);
+                toast('Crop applied to preview and exports');
+            } catch (error) {
+                console.error('Crop failed:', error);
+                toast(error?.message || 'Could not crop the screenshot.', 4000);
+                applyCropBtn.disabled = false;
+            }
+        });
 
 
         // ====================================================
@@ -258,25 +413,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 // One PDF page is as wide as the page was in CSS pixels.
                 // A very tall screenshot is split over several pages.
-                const pageWidthPt = result.cssWidth;
+                const pageWidthPt = activeCanvas.width / result.pxPerCss;
                 const chunkPx = Math.floor(MAX_PDF_PAGE_PT * result.pxPerCss);
 
                 let pdf = null;
 
-                for (let y = 0; y < canvas.height; y += chunkPx) {
+                for (let y = 0; y < activeCanvas.height; y += chunkPx) {
 
-                    const h = Math.min(chunkPx, canvas.height - y);
+                    const h = Math.min(chunkPx, activeCanvas.height - y);
                     const pageHeightPt = h / result.pxPerCss;
                     const orientation = pageWidthPt > pageHeightPt ? 'landscape' : 'portrait';
 
-                    let imageSource = canvas;
+                    let imageSource = activeCanvas;
                     let dataUrl;
 
-                    if (canvas.height > chunkPx) {
+                    if (activeCanvas.height > chunkPx) {
                         const part = document.createElement('canvas');
-                        part.width = canvas.width;
+                        part.width = activeCanvas.width;
                         part.height = h;
-                        part.getContext('2d').drawImage(canvas, 0, -y);
+                        part.getContext('2d').drawImage(activeCanvas, 0, -y);
                         imageSource = part;
                     }
 
@@ -304,7 +459,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        [downloadBtn, copyBtn, pdfBtn].forEach(b => { b.disabled = false; });
+        [downloadBtn, copyBtn, pdfBtn, cropBtn].forEach(b => { b.disabled = false; });
 
     } catch (error) {
 

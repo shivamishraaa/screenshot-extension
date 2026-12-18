@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Full Page Capture",
-  "description": "Capture a full-page screenshot of the current tab",
-  "version": "1.9.7",
+  "name": "ScrollFrame",
+  "description": "Capture and crop a full-page screenshot of the current tab",
+  "version": "1.9.9",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "32": "assets/icons/icon-32.png",
