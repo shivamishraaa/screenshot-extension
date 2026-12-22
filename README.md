@@ -2,7 +2,7 @@
 
 ScrollFrame captures and crops full-page screenshots by scrolling the tab, capturing each viewport with
 `chrome.tabs.captureVisibleTab`, and stitching the slices on a canvas. Native browser
-pixels, no DOM re-rendering.
+pixels, no DOM re-rendering. For more info visit: https://heyshivamishra.com/lab/scrollframe
 
 ## Install in Chrome
 
