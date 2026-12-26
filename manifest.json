@@ -3,6 +3,7 @@
   "name": "ScrollFrame",
   "description": "Capture and crop a full-page screenshot of the current tab",
   "version": "1.9.9",
+  "homepage_url": "https://heyshivamishra.com/lab/scrollframe",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "32": "assets/icons/icon-32.png",
